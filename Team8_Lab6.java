@@ -169,27 +169,27 @@ public class Team8_Lab6 {
         gbc.weighty = 1;
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                JPanel boardCell = new JPanel(new GridBagLayout()); // Gridbag ensures centered content
+                JPanel boardCell = new JPanel(new GridBagLayout());
                 boolean isWhite = (row + col) % 2 == 0;
                 boardCell.setBackground(isWhite ? white : black);
                 if (row == 7) {
-                    gbc.anchor = GridBagConstraints.SOUTHEAST;
-                    gbc.insets = new Insets(0, 0, 3, 3);
                     JLabel colLabel = new JLabel(String.valueOf((char)('A' + col)));
                     colLabel.setForeground(isWhite ? black : white);
-                    colLabel.setFont(colLabel.getFont().deriveFont((float) 16));
+                    colLabel.setFont(colLabel.getFont().deriveFont(16f));
+                    gbc.anchor = GridBagConstraints.SOUTHEAST;
+                    gbc.insets = new Insets(0, 0, 4, 6);
                     boardCell.add(colLabel, gbc);
                 }
                 if (col == 0) {
-                    gbc.anchor = GridBagConstraints.NORTHWEST;
-                    gbc.insets = new Insets(3, 3, 0, 0);
                     JLabel rowLabel = new JLabel(String.valueOf(8 - row));
                     rowLabel.setForeground(isWhite ? black : white);
-                    rowLabel.setFont(rowLabel.getFont().deriveFont((float) 16));
+                    rowLabel.setFont(rowLabel.getFont().deriveFont(16f));
+                    gbc.anchor = GridBagConstraints.NORTHWEST;
+                    gbc.insets = new Insets(4, 4, 0, 0);
                     boardCell.add(rowLabel, gbc);
                 }
 
-                boardCells[row][col] = boardCell; // Save reference
+                boardCells[row][col] = boardCell;
                 boardContinerPanel.add(boardCell);
             }
         }
@@ -202,30 +202,28 @@ public class Team8_Lab6 {
         JPanel controlPanel = new JPanel();
 
         // Combo boxes
-        String[] rowIndicies = {"1", "2", "3", "4", "5", "6", "7", "8"};
         String[] colIndicies = {"A", "B", "C", "D", "E", "F", "G", "H"};
-        JComboBox<String> rowSelector = new JComboBox<>(rowIndicies);
+        String[] rowIndicies = {"1", "2", "3", "4", "5", "6", "7", "8"};
         JComboBox<String> colSelector = new JComboBox<>(colIndicies);
-        JComboBox<String> rowMoveTowards = new JComboBox<>(rowIndicies);
+        JComboBox<String> rowSelector = new JComboBox<>(rowIndicies);
         JComboBox<String> colMoveTowards = new JComboBox<>(colIndicies);
-
-        
+        JComboBox<String> rowMoveTowards = new JComboBox<>(rowIndicies);
 
         // Buttons
         JButton movePieceButton = new JButton("Move Piece");
 
         // Add components to control panel
         controlPanel.add(new JLabel("Select from:"));
-        controlPanel.add(new JLabel("Row"));
-        controlPanel.add(rowSelector);
         controlPanel.add(new JLabel("Col"));
         controlPanel.add(colSelector);
+        controlPanel.add(new JLabel("Row"));
+        controlPanel.add(rowSelector);
         
         controlPanel.add(new JLabel("Move to:"));
-        controlPanel.add(new JLabel("Row"));
-        controlPanel.add(rowMoveTowards);
         controlPanel.add(new JLabel("Col"));
         controlPanel.add(colMoveTowards);
+        controlPanel.add(new JLabel("Row"));
+        controlPanel.add(rowMoveTowards);
 
         controlPanel.add(movePieceButton);
 
@@ -237,32 +235,39 @@ public class Team8_Lab6 {
             // GUI variables are different from what is used in logic. Rows are flipped 1<->8 and Cols use integers
             int rowSelectGUI = 8 - Integer.parseInt((String) rowSelector.getSelectedItem());
             int colSelectGUI = ((String) colSelector.getSelectedItem()).charAt(0) - 'A';
-            int rowSelect = Integer.parseInt((String) rowSelector.getSelectedItem());
             char colSelect = ((String) colSelector.getSelectedItem()).charAt(0);
+            int rowSelect = Integer.parseInt((String) rowSelector.getSelectedItem());
             
             int rowMoveToGUI = 8 - Integer.parseInt((String) rowMoveTowards.getSelectedItem());
             int colMoveToGUI = ((String) colMoveTowards.getSelectedItem()).charAt(0) - 'A';
-            int rowMoveTo = Integer.parseInt((String) rowMoveTowards.getSelectedItem());
             char colMoveTo = ((String) colMoveTowards.getSelectedItem()).charAt(0);
+            int rowMoveTo = Integer.parseInt((String) rowMoveTowards.getSelectedItem());
             
             // Check if place is taken
-            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() == 0 ) {
-                JOptionPane.showMessageDialog(frame, "Initial place (" + rowSelect + colSelect + ") is empty");
+            int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
+            int toLabelCount   = (rowMoveToGUI == 7 ? 1 : 0) + (colMoveToGUI == 0 ? 1 : 0);
+            if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) {
+                JOptionPane.showMessageDialog(frame, "Cannot select empty place at " + colSelect+ rowSelect);
                 return;
-            } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > 0 ) {
-                JOptionPane.showMessageDialog(frame, "Cannot move piece (" + rowMoveTo + colMoveTo + ") to an occupied place");
+            } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) {
+                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
+                Figure occupiedBy = searchFigure(pieces, colMoveTo, rowMoveTo);
+                JOptionPane.showMessageDialog(frame, "Cannot move " + selectMoving.getPieceName() + " to an occupied place taken by " + occupiedBy.getPieceName());
                 return;
-            } else if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > 0 ) {
+            } else {
                 JOptionPane.showMessageDialog(frame, "Piece is okay to move!");
                 return;
 
+                // GAME LOGIC GOES IN HERE
 
 
 
 
 
 
-            }            
+
+
+            }
         });
         frame.setVisible(true);
         input.close();
@@ -282,7 +287,7 @@ public class Team8_Lab6 {
 
         if (row == 7) {
             gbc.anchor = GridBagConstraints.SOUTHEAST;
-            gbc.insets = new Insets(0, 0, 3, 3);
+            gbc.insets = new Insets(0, 0, 4, 6);
             JLabel colLabel = new JLabel(String.valueOf((char)('A' + col)));
             colLabel.setForeground(isWhite ? black : white);
             colLabel.setFont(colLabel.getFont().deriveFont(16f));
@@ -290,7 +295,7 @@ public class Team8_Lab6 {
         }
         if (col == 0) {
             gbc.anchor = GridBagConstraints.NORTHWEST;
-            gbc.insets = new Insets(3, 3, 0, 0);
+            gbc.insets = new Insets(4, 4, 0, 0);
             JLabel rowLabel = new JLabel(String.valueOf(8 - row));
             rowLabel.setForeground(isWhite ? black : white);
             rowLabel.setFont(rowLabel.getFont().deriveFont(16f));
@@ -303,10 +308,19 @@ public class Team8_Lab6 {
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
 
         JLabel pieceLabel = new JLabel(scaledIcon);
+        gbc.insets = new Insets(0, 0, 0, 0);
         gbc.anchor = GridBagConstraints.CENTER;
         boardCells[row][col].add(pieceLabel, gbc);
         boardCells[row][col].revalidate();
         boardCells[row][col].repaint();
+    }
+    public static Figure searchFigure(Figure[] pieces, char col, int row) {
+        for (int i = 0; i < pieces.length; i++) {
+            if (pieces[i].getCol() == col && pieces[i].getRow() == row) {
+                return pieces[i];
+            }
+        }
+        return null;
     }
 }
 
