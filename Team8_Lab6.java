@@ -246,7 +246,9 @@ public class Team8_Lab6 {
             // Check if place is taken
             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
             int toLabelCount   = (rowMoveToGUI == 7 ? 1 : 0) + (colMoveToGUI == 0 ? 1 : 0);
-            if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) {
+            if (colSelect == colMoveTo && rowSelect == rowMoveTo) {
+                JOptionPane.showMessageDialog(frame, "Cannot select the same place");
+            } else if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) {
                 JOptionPane.showMessageDialog(frame, "Cannot select empty place at " + colSelect+ rowSelect);
                 return;
             } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) {
@@ -258,10 +260,7 @@ public class Team8_Lab6 {
                 JOptionPane.showMessageDialog(frame, "Piece is okay to move!");
                 return;
 
-                // GAME LOGIC GOES IN HERE
-
-
-
+                // GAME LOGIC GOES IN HERE AND MAYBE IN THE OTHER ELSE IFS ABOVE? I DON'T KNOW IT'S 3AM
 
 
 
