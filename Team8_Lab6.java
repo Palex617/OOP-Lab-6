@@ -14,8 +14,7 @@ public class Team8_Lab6 {
     public static void main(String[] args) {
         /* Lab 6 Project overview
          * Users can select a chess piece, set its initial coordinate and color, and the piece is placed 
-         * in the board if the information is correct. Display a chess board of 8x8. It is not required to 
-         * label rows and columns (extra credit if you do +20%). Then the user is prompt for a target 
+         * in the board if the information is correct. Then the user is prompt for a target 
          * position and system checks that the piece can move there. If valid move, the piece is moved to 
          * the new position(in the GUI). If not, the piece keeps its position and an error message is 
          * displayed. After this, user may select:
@@ -53,7 +52,7 @@ public class Team8_Lab6 {
         pieces[3] = new Bishop("WHITE", 'C', 1);
         pieces[4] = new King("WHITE", 'D', 1);
         pieces[5] = new Queen("WHITE", 'E', 1);
-        pieces[6] = new Pawn("BLACK", 'A', 7);
+        pieces[6] = new Pawn("BLACK", 'F', 7);
         pieces[7] = new Rook("BLACK", 'A', 8);
         pieces[8] = new Knight("BLACK", 'B', 8);
         pieces[9] = new Bishop("BLACK", 'C', 8);
@@ -152,7 +151,6 @@ public class Team8_Lab6 {
         }
         System.out.print("\n");*/
 
-        // GUI SECTION
         // Initialize frame
         JFrame frame = new JFrame("Chess");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -164,15 +162,42 @@ public class Team8_Lab6 {
 
         Color white = new Color(235, 236, 208);
         Color black = new Color(115, 149, 82);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.weighty = 1;
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 JPanel boardCell = new JPanel(new GridBagLayout()); // Gridbag ensures centered content
                 boolean isWhite = (row + col) % 2 == 0;
                 boardCell.setBackground(isWhite ? white : black);
+                if (row == 7) {
+                    gbc.anchor = GridBagConstraints.SOUTHEAST;
+                    gbc.insets = new Insets(0, 0, 3, 3);
+                    JLabel colLabel = new JLabel(String.valueOf((char)('A' + col)));
+                    colLabel.setForeground(isWhite ? black : white);
+                    colLabel.setFont(colLabel.getFont().deriveFont((float) 16));
+                    boardCell.add(colLabel, gbc);
+                }
+                if (col == 0) {
+                    gbc.anchor = GridBagConstraints.NORTHWEST;
+                    gbc.insets = new Insets(3, 3, 0, 0);
+                    JLabel rowLabel = new JLabel(String.valueOf(8 - row));
+                    rowLabel.setForeground(isWhite ? black : white);
+                    rowLabel.setFont(rowLabel.getFont().deriveFont((float) 16));
+                    boardCell.add(rowLabel, gbc);
+                }
+
                 boardCells[row][col] = boardCell; // Save reference
                 boardContinerPanel.add(boardCell);
             }
         }
+        // Initial piece setup
+        for (int i = 0; i < pieces.length; i++) {
+            placeImage(boardCells, (8 - pieces[i].getRow()), (pieces[i].getCol() - 65), pieces[i].getImagePath());
+        }
+
         // Control Panel w/ dropdowns and buttons
         JPanel controlPanel = new JPanel();
 
@@ -181,155 +206,105 @@ public class Team8_Lab6 {
         String[] colIndicies = {"A", "B", "C", "D", "E", "F", "G", "H"};
         JComboBox<String> rowSelector = new JComboBox<>(rowIndicies);
         JComboBox<String> colSelector = new JComboBox<>(colIndicies);
+        JComboBox<String> rowMoveTowards = new JComboBox<>(rowIndicies);
+        JComboBox<String> colMoveTowards = new JComboBox<>(colIndicies);
+
+        
 
         // Buttons
-        JButton placePieceButton = new JButton("Place Piece");
+        JButton movePieceButton = new JButton("Move Piece");
 
         // Add components to control panel
+        controlPanel.add(new JLabel("Select from:"));
         controlPanel.add(new JLabel("Row"));
         controlPanel.add(rowSelector);
-        
         controlPanel.add(new JLabel("Col"));
         controlPanel.add(colSelector);
+        
+        controlPanel.add(new JLabel("Move to:"));
+        controlPanel.add(new JLabel("Row"));
+        controlPanel.add(rowMoveTowards);
+        controlPanel.add(new JLabel("Col"));
+        controlPanel.add(colMoveTowards);
 
-        controlPanel.add(placePieceButton);
+        controlPanel.add(movePieceButton);
 
         frame.add(controlPanel, BorderLayout.SOUTH);
         frame.add(boardContinerPanel, BorderLayout.CENTER);
 
-        // Initial piece setup
-        for (int i = 0; i < pieces.length; i++) {
-            placeImage(boardCells, (8 - pieces[i].getRow()), (pieces[i].getCol() - 65), pieces[i].getImagePath());
-        }
-
         // Listeners
-        placePieceButton.addActionListener(e -> {
-            int row = 8 - Integer.parseInt((String) rowSelector.getSelectedItem());
-            int col = ((String) colSelector.getSelectedItem()).charAt(0) - 'A';
-
-            // Check if place is taken
-            if (boardCells[row][col].getComponentCount() > 0 ) {
-                JOptionPane.showMessageDialog(frame, "Place is not empty");
-                return;
-            }
+        movePieceButton.addActionListener(e -> {
+            // GUI variables are different from what is used in logic. Rows are flipped 1<->8 and Cols use integers
+            int rowSelectGUI = 8 - Integer.parseInt((String) rowSelector.getSelectedItem());
+            int colSelectGUI = ((String) colSelector.getSelectedItem()).charAt(0) - 'A';
+            int rowSelect = Integer.parseInt((String) rowSelector.getSelectedItem());
+            char colSelect = ((String) colSelector.getSelectedItem()).charAt(0);
             
-            // Dialog box confirming placement
-            JOptionPane.showMessageDialog(frame, "Place " + " at " + row + ", " + col);
+            int rowMoveToGUI = 8 - Integer.parseInt((String) rowMoveTowards.getSelectedItem());
+            int colMoveToGUI = ((String) colMoveTowards.getSelectedItem()).charAt(0) - 'A';
+            int rowMoveTo = Integer.parseInt((String) rowMoveTowards.getSelectedItem());
+            char colMoveTo = ((String) colMoveTowards.getSelectedItem()).charAt(0);
+            
+            // Check if place is taken
+            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() == 0 ) {
+                JOptionPane.showMessageDialog(frame, "Initial place (" + rowSelect + colSelect + ") is empty");
+                return;
+            } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > 0 ) {
+                JOptionPane.showMessageDialog(frame, "Cannot move piece (" + rowMoveTo + colMoveTo + ") to an occupied place");
+                return;
+            } else if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > 0 ) {
+                JOptionPane.showMessageDialog(frame, "Piece is okay to move!");
+                return;
+
+
+
+
+
+
+
+            }            
         });
         frame.setVisible(true);
-
-        System.out.println(pieces.length);
-
-
-
-
-
-        /* prompt user for target position column, row.
-        determine if the target position is within the chess boundary.
-        Shall traverse the array to determine if the target position is correct based on the type of chess piece and an original position.
-        Shall not use any “if” or “switch” statement when traversing the array
-        Inform users of the result for each piece */
-        boolean movePiece = true;
-        while (movePiece) {
-            int i;
-            while (true) {
-                try {
-                    System.out.println("Select a piece to move: PAWN, ROOK, KNIGHT, BISHOP, QUEEN, and KING");
-                    String piece = input.nextLine().toUpperCase();
-                    for (i = 0; i < 6; i++) {
-                        if (i == 6 || !chessTypes.contains(piece)) throw new InvalidPieceNameException("Chess piece not found, try again.");
-                        if (piece.equalsIgnoreCase(pieces[i].getPieceName())) break;
-                    }
-                    break;
-                } catch (InvalidPieceNameException e) {
-                    System.out.println(e.getMessage());
-                    continue;
-                }
-            }
-            
-            boolean diffPosition = true;
-            while (diffPosition) {
-                char targetCol;
-                while (true) {
-                    try {
-                        System.out.println("Please select a target column: A-H");
-                        targetCol = input.nextLine().toUpperCase().charAt(0);
-                        // CHECK BOUNDARIES
-                        while (true) {
-                            if ('A' <= targetCol && targetCol <='H') break;
-                            else throw new InvalidColumnException("Invalid column: \"" + targetCol + "\" Please select again");
-                        }
-                        break;
-                    } catch (InvalidColumnException e) {
-                        System.out.println(e.getMessage());
-                        continue;
-                    }
-                }
-                int targetRow;
-                while (true) {
-                    try {
-                        System.out.println("Please select a target row: 1-8");
-                        targetRow = input.nextInt();
-                        input.nextLine();
-                        while (true) {
-                            if (1 <= targetRow && targetRow <= 8) break;
-                            else throw new InvalidRowException("Invalid row: \"" + targetRow + "\" Please select again");
-                        }
-                        break;
-                    } catch (InputMismatchException e) {
-                        System.out.println("Invalid row. Please try again with an integer");
-                        input.next();
-                        continue;
-                    } catch (InvalidRowException e) {
-                        System.out.println(e.getMessage());
-                        continue;
-                    }
-                }
-                
-                if (pieces[i].moveTo(targetCol, targetRow)) {
-                    System.out.println(pieces[i].getPieceName() + " can move to position " + targetCol + ", " + targetRow);
-                    while (true) {
-                        System.out.println("Would you like to check a different position? Y/N");
-                        String answer = input.nextLine();
-                        if (answer.equalsIgnoreCase("yes") || answer.equalsIgnoreCase("y")) break;
-                        else if (answer.equalsIgnoreCase("no") || answer.equalsIgnoreCase("n")) {
-                            diffPosition = false;
-                            break;
-                        }
-                        else System.out.println("Please select either yes or no.");
-                    }
-                }
-                else {
-                    System.out.println("Piece cannot legally move to given target position (" + pieces[i].getCol() + pieces[i].getRow() + "->" + targetCol + targetRow + ". Please select again");
-                    continue;
-                }
-            }
-            System.out.println("Would you like to try a different piece? Y/N");
-            while (true) {
-                String answer = input.nextLine();
-                if (answer.equalsIgnoreCase("yes") || answer.equalsIgnoreCase("y")) {
-                    break;
-                }
-                else if (answer.equalsIgnoreCase("no") || answer.equalsIgnoreCase("n")) {
-                    System.out.println("Thank you for playing!");
-                    movePiece = false;
-                    break;
-                }
-                else System.out.println("Please select yes or no.");
-            }
-        }      
         input.close();
     }
     private static void placeImage(JPanel [][] boardCells, int row, int col, String imagePath) {
         boardCells[row][col].removeAll(); // Clear existing content
 
+        Color white = new Color(235, 236, 208);
+        Color black = new Color(115, 149, 82);
+        boolean isWhite = (row + col) % 2 == 0;
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.weighty = 1;
+
+        if (row == 7) {
+            gbc.anchor = GridBagConstraints.SOUTHEAST;
+            gbc.insets = new Insets(0, 0, 3, 3);
+            JLabel colLabel = new JLabel(String.valueOf((char)('A' + col)));
+            colLabel.setForeground(isWhite ? black : white);
+            colLabel.setFont(colLabel.getFont().deriveFont(16f));
+            boardCells[row][col].add(colLabel, gbc);
+        }
+        if (col == 0) {
+            gbc.anchor = GridBagConstraints.NORTHWEST;
+            gbc.insets = new Insets(3, 3, 0, 0);
+            JLabel rowLabel = new JLabel(String.valueOf(8 - row));
+            rowLabel.setForeground(isWhite ? black : white);
+            rowLabel.setFont(rowLabel.getFont().deriveFont(16f));
+            boardCells[row][col].add(rowLabel, gbc);
+        }
+
         // Resize image
         ImageIcon icon = new ImageIcon(imagePath);
-        Image scaledImage = icon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+        Image scaledImage = icon.getImage().getScaledInstance(100, 100, Image.SCALE_AREA_AVERAGING);
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
-        
+
         JLabel pieceLabel = new JLabel(scaledIcon);
-        boardCells[row][col].add(pieceLabel); // place image to show new content
+        gbc.anchor = GridBagConstraints.CENTER;
+        boardCells[row][col].add(pieceLabel, gbc);
         boardCells[row][col].revalidate();
         boardCells[row][col].repaint();
     }
