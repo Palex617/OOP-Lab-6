@@ -20,7 +20,6 @@ public class Team8_Lab6 {
          * displayed. After this, user may select:
          * a) another target position, (no need to replace piece)
          * b) another piece, or (clear board and place piece)
-         * c) terminate.
          * User cannot select the same piece twice (use a set from Java Collections to control this).
          * 
          * Constraints
@@ -30,15 +29,6 @@ public class Team8_Lab6 {
          * Use a collection to make sure that a chess piece is not use more than once.
          * Note: Just use a Java collection. You do not have to write the code for a collection,
          * you just have to create a variable that is of type collection and use it; for example a set.
-         * 
-         * GUI PART
-         * 2a. Create a user interface that allows user to select a chess piece. You may use drop down list (reviewed in class). .
-         * 2b. Create a user interface to request color, and initial X and Y positions. Use labels and edit boxes to gather information. 
-         *     If information is incorrect, send a dialog box with the error message.
-         * 2c. Create a user interface to request the final X and Y position that the piece will use to verify the move. 
-         *     Use labels and edit boxes to gather information and use a button to both verify input values and display 
-         *     the result of the verification. If piece cannot move to final destination, send a dialog box with the error message.
-         * NOTE: Section a, b and c should be in the same user interface.
          */
         Scanner input = new Scanner(System.in);
         //Figure[] pieces = new Figure[6];
@@ -188,7 +178,6 @@ public class Team8_Lab6 {
                     gbc.insets = new Insets(4, 4, 0, 0);
                     boardCell.add(rowLabel, gbc);
                 }
-
                 boardCells[row][col] = boardCell;
                 boardContinerPanel.add(boardCell);
             }
@@ -204,6 +193,8 @@ public class Team8_Lab6 {
         // Combo boxes
         String[] colIndicies = {"A", "B", "C", "D", "E", "F", "G", "H"};
         String[] rowIndicies = {"1", "2", "3", "4", "5", "6", "7", "8"};
+        String[] colorIndicies = {"White", "Black"};
+        JComboBox<String> colorSelector = new JComboBox<>(colorIndicies);
         JComboBox<String> colSelector = new JComboBox<>(colIndicies);
         JComboBox<String> rowSelector = new JComboBox<>(rowIndicies);
         JComboBox<String> colMoveTowards = new JComboBox<>(colIndicies);
@@ -211,9 +202,12 @@ public class Team8_Lab6 {
 
         // Buttons
         JButton movePieceButton = new JButton("Move Piece");
+        JButton terminateButton = new JButton("Terminate");
 
         // Add components to control panel
         controlPanel.add(new JLabel("Select from:"));
+        controlPanel.add(new JLabel("Color"));
+        controlPanel.add(colorSelector);
         controlPanel.add(new JLabel("Col"));
         controlPanel.add(colSelector);
         controlPanel.add(new JLabel("Row"));
@@ -226,6 +220,7 @@ public class Team8_Lab6 {
         controlPanel.add(rowMoveTowards);
 
         controlPanel.add(movePieceButton);
+        controlPanel.add(terminateButton);
 
         frame.add(controlPanel, BorderLayout.SOUTH);
         frame.add(boardContinerPanel, BorderLayout.CENTER);
@@ -242,31 +237,44 @@ public class Team8_Lab6 {
             int colMoveToGUI = ((String) colMoveTowards.getSelectedItem()).charAt(0) - 'A';
             char colMoveTo = ((String) colMoveTowards.getSelectedItem()).charAt(0);
             int rowMoveTo = Integer.parseInt((String) rowMoveTowards.getSelectedItem());
+
+            String selectedColor = (String) colorSelector.getSelectedItem();
+            // boolean validPosition = searchFigure(pieces, colSelect, rowSelect).moveTo(colMoveTo, rowMoveTo);
             
             // Check if place is taken
             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
             int toLabelCount   = (rowMoveToGUI == 7 ? 1 : 0) + (colMoveToGUI == 0 ? 1 : 0);
-            if (colSelect == colMoveTo && rowSelect == rowMoveTo) {
+            if (colSelect == colMoveTo && rowSelect == rowMoveTo) { // Check if both positions are the same
                 JOptionPane.showMessageDialog(frame, "Cannot select the same place");
-            } else if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) {
+            } else if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) { // Check if initial position is empty
                 JOptionPane.showMessageDialog(frame, "Cannot select empty place at " + colSelect+ rowSelect);
                 return;
-            } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) {
+            } else if (!selectedColor.toUpperCase().equals(searchFigure(pieces, colSelect, rowSelect).getColor())) { // Check if selected piece is the wrong color (lab requirement)
+                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
+                JOptionPane.showMessageDialog(frame, "Selected " + selectMoving.getPieceName() + " piece is a different color");
+            } else if (!searchFigure(pieces, colSelect, rowSelect).moveTo(colMoveTo, rowMoveTo)) { // Check if desired move is illegal
+                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
+                JOptionPane.showMessageDialog(frame, "Cannot move the " + selectMoving.getPieceName() + " to an illegal place");
+            } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) { // Check if space moving towards is already taken up by another piece
                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
                 Figure occupiedBy = searchFigure(pieces, colMoveTo, rowMoveTo);
                 JOptionPane.showMessageDialog(frame, "Cannot move " + selectMoving.getPieceName() + " to an occupied place taken by " + occupiedBy.getPieceName());
                 return;
-            } else {
+            } else { 
                 JOptionPane.showMessageDialog(frame, "Piece is okay to move!");
                 return;
 
-                // GAME LOGIC GOES IN HERE AND MAYBE IN THE OTHER ELSE IFS ABOVE? I DON'T KNOW IT'S 3AM
+                // GAME LOGIC GOES IN HERE
 
 
 
 
 
             }
+        });
+        terminateButton.addActionListener(e -> {
+            frame.dispose();
+            System.exit(0);
         });
         frame.setVisible(true);
         input.close();
@@ -315,9 +323,7 @@ public class Team8_Lab6 {
     }
     public static Figure searchFigure(Figure[] pieces, char col, int row) {
         for (int i = 0; i < pieces.length; i++) {
-            if (pieces[i].getCol() == col && pieces[i].getRow() == row) {
-                return pieces[i];
-            }
+            if (pieces[i].getCol() == col && pieces[i].getRow() == row) return pieces[i];
         }
         return null;
     }
