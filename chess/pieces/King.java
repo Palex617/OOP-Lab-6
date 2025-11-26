@@ -17,6 +17,6 @@ public class King extends Queen {
     public boolean moveTo(char targetCol, int targetRow) {
         int dc = Math.abs(targetCol - getCol());
         int dr = Math.abs(targetRow - getRow());
-        return super.moveTo(targetCol, targetRow) || (dc <= 1 && dr <= 1);
+        return super.moveTo(targetCol, targetRow) && (dc <= 1 && dr <= 1);
     }
 }
