@@ -7,6 +7,8 @@ import java.io.*;
 import java.util.*;
 import java.util.List;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.*;
 import chess.pieces.*;
 
@@ -157,6 +159,7 @@ public class Team8_Lab6 {
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.weighty = 1;
+
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 JPanel boardCell = new JPanel(new GridBagLayout());
@@ -178,10 +181,34 @@ public class Team8_Lab6 {
                     gbc.insets = new Insets(4, 4, 0, 0);
                     boardCell.add(rowLabel, gbc);
                 }
+                int clickedRow = col;
+                int clickedCol = row;
+                boardCell.addMouseListener(new MouseAdapter() {
+                    public void mouseClicked(MouseEvent e) {
+                        char chessCol = (char) ('A' + clickedRow);
+                        int chessRow = 8 - clickedCol;
+
+                        if (clickedSelectFrom.getText().equals("none")) {
+                            clickedSelectFrom.setText(chessCol + "" + chessRow);
+                            colSelectGUI = clickedRow;
+                            rowSelectGUI = clickedCol;
+                            colSelect = chessCol;
+                            rowSelect = chessRow;
+                            System.out.println("Clicked square: " + colSelect + rowSelect + ", " + clickedRow + ", " + clickedCol);
+                        } else if (clickedMoveTo.getText().equals("none")) {
+                            clickedMoveTo.setText(chessCol + "" + chessRow);
+                            colMoveToGUI = clickedRow;
+                            rowMoveToGUI = clickedCol;
+                            colMoveTo = chessCol;
+                            rowMoveTo = chessRow;
+                            System.out.println("Clicked square: " + colMoveTo + rowMoveTo + ", " + clickedRow + ", " + clickedCol);
+                        }
+                    }
+                });
                 boardCells[row][col] = boardCell;
                 boardContinerPanel.add(boardCell);
+                }
             }
-        }
         // Initial piece setup
         for (int i = 0; i < pieces.length; i++) {
             placeImage(boardCells, (8 - pieces[i].getRow()), (pieces[i].getCol() - 65), pieces[i].getImagePath());
@@ -190,34 +217,18 @@ public class Team8_Lab6 {
         // Control Panel w/ dropdowns and buttons
         JPanel controlPanel = new JPanel();
 
-        // Combo boxes
-        String[] colIndicies = {"A", "B", "C", "D", "E", "F", "G", "H"};
-        String[] rowIndicies = {"1", "2", "3", "4", "5", "6", "7", "8"};
-        String[] colorIndicies = {"White", "Black"};
-        JComboBox<String> colorSelector = new JComboBox<>(colorIndicies);
-        JComboBox<String> colSelector = new JComboBox<>(colIndicies);
-        JComboBox<String> rowSelector = new JComboBox<>(rowIndicies);
-        JComboBox<String> colMoveTowards = new JComboBox<>(colIndicies);
-        JComboBox<String> rowMoveTowards = new JComboBox<>(rowIndicies);
-
         // Buttons
         JButton movePieceButton = new JButton("Move Piece");
         JButton terminateButton = new JButton("Terminate");
 
         // Add components to control panel
         controlPanel.add(new JLabel("Select from:"));
-        controlPanel.add(new JLabel("Color"));
-        controlPanel.add(colorSelector);
-        controlPanel.add(new JLabel("Col"));
-        controlPanel.add(colSelector);
-        controlPanel.add(new JLabel("Row"));
-        controlPanel.add(rowSelector);
+        clickedSelectFrom = new JLabel("none");
+        controlPanel.add(clickedSelectFrom);
         
         controlPanel.add(new JLabel("Move to:"));
-        controlPanel.add(new JLabel("Col"));
-        controlPanel.add(colMoveTowards);
-        controlPanel.add(new JLabel("Row"));
-        controlPanel.add(rowMoveTowards);
+        clickedMoveTo = new JLabel("none");
+        controlPanel.add(clickedMoveTo);
 
         controlPanel.add(movePieceButton);
         controlPanel.add(terminateButton);
@@ -227,49 +238,51 @@ public class Team8_Lab6 {
 
         // Listeners
         movePieceButton.addActionListener(e -> {
-            // GUI variables are different from what is used in logic. Rows are flipped 1<->8 and Cols use integers
-            int rowSelectGUI = 8 - Integer.parseInt((String) rowSelector.getSelectedItem());
-            int colSelectGUI = ((String) colSelector.getSelectedItem()).charAt(0) - 'A';
-            char colSelect = ((String) colSelector.getSelectedItem()).charAt(0);
-            int rowSelect = Integer.parseInt((String) rowSelector.getSelectedItem());
-            
-            int rowMoveToGUI = 8 - Integer.parseInt((String) rowMoveTowards.getSelectedItem());
-            int colMoveToGUI = ((String) colMoveTowards.getSelectedItem()).charAt(0) - 'A';
-            char colMoveTo = ((String) colMoveTowards.getSelectedItem()).charAt(0);
-            int rowMoveTo = Integer.parseInt((String) rowMoveTowards.getSelectedItem());
-
-            String selectedColor = (String) colorSelector.getSelectedItem();
-            // boolean validPosition = searchFigure(pieces, colSelect, rowSelect).moveTo(colMoveTo, rowMoveTo);
+            // NOTE: GUI variables are different from what is used in logic. Rows are flipped 1<->8 and Cols use integers
             
             // Check if place is taken
             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
             int toLabelCount   = (rowMoveToGUI == 7 ? 1 : 0) + (colMoveToGUI == 0 ? 1 : 0);
+            String message = "";
             if (colSelect == colMoveTo && rowSelect == rowMoveTo) { // Check if both positions are the same
-                JOptionPane.showMessageDialog(frame, "Cannot select the same place");
+                message = "Cannot select the same place";
+                System.out.println(message);
+                JOptionPane.showMessageDialog(frame, message);
+                clickedSelectFrom.setText("none");
+                clickedMoveTo.setText("none");
             } else if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) { // Check if initial position is empty
-                JOptionPane.showMessageDialog(frame, "Cannot select empty place at " + colSelect+ rowSelect);
+                message = "Cannot select empty place at " + colSelect+ rowSelect;
+                System.out.println(message);
+                JOptionPane.showMessageDialog(frame, message);
+                clickedSelectFrom.setText("none");
+                clickedMoveTo.setText("none");
                 return;
-            } else if (!selectedColor.toUpperCase().equals(searchFigure(pieces, colSelect, rowSelect).getColor())) { // Check if selected piece is the wrong color (lab requirement)
-                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
-                JOptionPane.showMessageDialog(frame, "Selected " + selectMoving.getPieceName() + " piece is a different color");
             } else if (!searchFigure(pieces, colSelect, rowSelect).moveTo(colMoveTo, rowMoveTo)) { // Check if desired move is illegal
                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
-                JOptionPane.showMessageDialog(frame, "Cannot move the " + selectMoving.getPieceName() + " to an illegal place");
+                String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase();
+                message = "Cannot move the " + selectColor + " " + selectMoving.getPieceName() + " to an illegal place";
+                System.out.println(message);
+                JOptionPane.showMessageDialog(frame, message);
+                clickedSelectFrom.setText("none");
+                clickedMoveTo.setText("none");
             } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) { // Check if space moving towards is already taken up by another piece
                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
                 Figure occupiedBy = searchFigure(pieces, colMoveTo, rowMoveTo);
-                JOptionPane.showMessageDialog(frame, "Cannot move " + selectMoving.getPieceName() + " to an occupied place taken by " + occupiedBy.getPieceName());
+                String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase();
+                String occupiedColor = occupiedBy.getColor().substring(0,1) + occupiedBy.getColor().substring(1).toLowerCase();
+                message = "Cannot move " + selectColor + " " + selectMoving.getPieceName() + " to an occupied place taken by " + occupiedColor + " " + occupiedBy.getPieceName();
+                System.out.println(message);
+                JOptionPane.showMessageDialog(frame, message);
+                clickedSelectFrom.setText("none");
+                clickedMoveTo.setText("none");
                 return;
-            } else { 
-                JOptionPane.showMessageDialog(frame, "Piece is okay to move!");
+            } else { // ---------------------------- GAME LOGIC GOES IN HERE  ----------------------------
+                message = "Piece is okay to move!";
+                System.out.println(message);
+                JOptionPane.showMessageDialog(frame, message);
+                clickedSelectFrom.setText("none");
+                clickedMoveTo.setText("none");
                 return;
-
-                // GAME LOGIC GOES IN HERE
-
-
-
-
-
             }
         });
         terminateButton.addActionListener(e -> {
@@ -327,6 +340,16 @@ public class Team8_Lab6 {
         }
         return null;
     }
+    static JLabel clickedSelectFrom;
+    static JLabel clickedMoveTo;
+    static int rowSelectGUI;
+    static int colSelectGUI;
+    static char colSelect;
+    static int rowSelect;
+    static int rowMoveToGUI;
+    static int colMoveToGUI;
+    static char colMoveTo;
+    static int rowMoveTo;
 }
 
 class InvalidPieceNameException extends Exception {
