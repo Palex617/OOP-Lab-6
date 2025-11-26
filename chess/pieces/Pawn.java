@@ -15,7 +15,7 @@ public class Pawn extends Figure {
     // VERIFY IF PIECE CAN MOVE TO GIVEN POSITION BY FOLLOWING CHESS RULES
     @Override
     public boolean moveTo(char targetCol, int targetRow) {
-        int direction = getColor().equals("White") ? -1 : 1;
+        int direction = getColor().equals("WHITE") ? 1 : -1;
         int dc = Math.abs(targetCol - getCol());
         return dc == 0 && (targetRow - getRow()) == direction;
     }
