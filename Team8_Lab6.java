@@ -142,12 +142,12 @@ public class Team8_Lab6 {
         JPanel boardContinerPanel = new JPanel(new GridLayout(8,8)); // Panel will contain a 8x8 grid of something
         JPanel [][] boardCells = new JPanel[8][8];
 
-        Color white = new Color(235, 236, 208);
-        Color black = new Color(115, 149, 82);
+        Color white = new Color(235, 236, 208); // Beige???
+        Color black = new Color(115, 149, 82); // Dark green
         Color lightred = new Color(235, 125, 106);
         Color darkred = new Color(211, 108, 80);
 
-        // Creating and refactoring the labels used on the side of the board for rows and columns
+        // Creating and refactoring the label positioning used on the side of the board for rows and columns
         GridBagConstraints gbc = new GridBagConstraints(); 
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -166,16 +166,16 @@ public class Team8_Lab6 {
                     JLabel label = new JLabel(String.valueOf((char)('A' + col)));
                     label.setForeground(isWhite ? black : white); // Reversed colored text
                     label.setFont(label.getFont().deriveFont(16f)); // Font size
-                    gbc.anchor = GridBagConstraints.SOUTHEAST;
                     gbc.insets = new Insets(0, 0, 4, 6); // Text padding
+                    gbc.anchor = GridBagConstraints.SOUTHEAST;
                     boardCell.add(label, gbc);
                 }
                 if (col == 0) {
                     JLabel label = new JLabel(String.valueOf(8 - row));
                     label.setForeground(isWhite ? black : white); // Reversed colored text
                     label.setFont(label.getFont().deriveFont(16f)); // Font size
-                    gbc.anchor = GridBagConstraints.NORTHWEST;
                     gbc.insets = new Insets(4, 4, 0, 0); // Text padding
+                    gbc.anchor = GridBagConstraints.NORTHWEST;
                     boardCell.add(label, gbc);
                 }
 
@@ -190,56 +190,54 @@ public class Team8_Lab6 {
                 boardCell.addMouseListener(new MouseAdapter() {
                     public void mouseClicked(MouseEvent e) {
                         // Converting board's positions to chess positions. Example: row=7, col=0 -> col=A row=1
-                        char chessCol = (char) ('A' + clickedCol);
-                        int chessRow = 8 - clickedRow;
 
                         // First click
                         if (clickedSelectFrom.getText().equals("none")) {
-                            clickedSelectFrom.setText(chessCol + "" + chessRow);
                             colSelectGUI = clickedCol;
                             rowSelectGUI = clickedRow;
-                            colSelect = chessCol;
-                            rowSelect = chessRow;
-                            /*System.out.println(
-                                "clickedCol = "+clickedCol+"\n"+
-                                "clickedRow = "+clickedRow+"\n"+
-                                "chessCol = "+chessCol+"\n"+
-                                "chessRow = "+chessRow+"\n"+
-                                "colSelectGUI = "+colSelectGUI+"\n"+
-                                "rowSelectGUI = "+rowSelectGUI+"\n"+
-                                "colSelect = "+colSelect+"\n"+
-                                "rowSelect = "+rowSelect+"\n");*/
+                            colSelect = (char) ('A' + clickedCol);
+                            rowSelect = 8 - clickedRow;
+
+                            // Check if clicked cell has chess piece to paint all legal moves
                             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
-                            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount) { // check if cell has chess piece
+                            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount) { 
                                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
                                 paintValidMoves(boardCells, selectMoving);
                             }
+
+                            // {p}aint clicked cell as red
                             boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
                             boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
                             boardCells[rowSelectGUI][colSelectGUI].repaint();
+
+                            clickedSelectFrom.setText(colSelect + "" + rowSelect); // Update control panel component
                             System.out.println("Clicked square: " + colSelect + rowSelect + ", " + clickedRow + ", " + clickedCol);
                         } 
                         
                         // Second click
                         else if (clickedMoveTo.getText().equals("none")) {
-                            clickedMoveTo.setText(chessCol + "" + chessRow);
                             colMoveToGUI = clickedCol;
                             rowMoveToGUI = clickedRow;
-                            colMoveTo = chessCol;
-                            rowMoveTo = chessRow;
-                            paintBoard(boardCells);
+                            colMoveTo = (char) ('A' + clickedCol);
+                            rowMoveTo = 8 - clickedRow;
+
+                            paintBoard(boardCells); // Paint all cells back to normal
+
+                            // Paint both clicked cells as red
                             boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
                             boolean isWhiteMoveTo = (rowMoveToGUI + colMoveToGUI) % 2 == 0;
                             boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
                             boardCells[rowSelectGUI][colSelectGUI].repaint();
                             boardCells[rowMoveToGUI][colMoveToGUI].setBackground(isWhiteMoveTo ? lightred : darkred);
                             boardCells[rowMoveToGUI][colMoveToGUI].repaint();
+                            
+                            clickedMoveTo.setText((char) ('A' + clickedCol) + "" + rowMoveTo); // Update control panel component
                             System.out.println("Clicked square: " + colMoveTo + rowMoveTo + ", " + clickedRow + ", " + clickedCol);
                         }
                     }
                 });
-                }
             }
+        }
         // Initial piece setup
         for (int i = 0; i < pieces.length; i++) {
             placeImage(boardCells, (8 - pieces[i].getRow()), (pieces[i].getCol() - 65), pieces[i].getImagePath());
@@ -335,6 +333,7 @@ public class Team8_Lab6 {
         frame.setVisible(true);
         input.close();
     }
+    
     private static void placeImage(JPanel [][] boardCells, int row, int col, String imagePath) {
         boardCells[row][col].removeAll(); // Clear existing content
 
@@ -342,27 +341,29 @@ public class Team8_Lab6 {
         Color black = new Color(115, 149, 82);
         boolean isWhite = (row + col) % 2 == 0;
 
+        // Creating and refactoring the label positioning used on the side of the board for rows and columns
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.weighty = 1;
 
+        // Recreating labels for certain cells
         if (row == 7) {
+            JLabel label = new JLabel(String.valueOf((char)('A' + col)));
+            label.setForeground(isWhite ? black : white); // Reversed colored text
+            label.setFont(label.getFont().deriveFont(16f)); // Font size
+            gbc.insets = new Insets(0, 0, 4, 6); // Text padding
             gbc.anchor = GridBagConstraints.SOUTHEAST;
-            gbc.insets = new Insets(0, 0, 4, 6);
-            JLabel colLabel = new JLabel(String.valueOf((char)('A' + col)));
-            colLabel.setForeground(isWhite ? black : white);
-            colLabel.setFont(colLabel.getFont().deriveFont(16f));
-            boardCells[row][col].add(colLabel, gbc);
+            boardCells[row][col].add(label, gbc);
         }
         if (col == 0) {
+            JLabel label = new JLabel(String.valueOf(8 - row));
+            label.setForeground(isWhite ? black : white); // Reversed colored text
+            label.setFont(label.getFont().deriveFont(16f)); // Font size
+            gbc.insets = new Insets(4, 4, 0, 0); // Text padding
             gbc.anchor = GridBagConstraints.NORTHWEST;
-            gbc.insets = new Insets(4, 4, 0, 0);
-            JLabel rowLabel = new JLabel(String.valueOf(8 - row));
-            rowLabel.setForeground(isWhite ? black : white);
-            rowLabel.setFont(rowLabel.getFont().deriveFont(16f));
-            boardCells[row][col].add(rowLabel, gbc);
+            boardCells[row][col].add(label, gbc);
         }
 
         // Resize image
@@ -370,16 +371,17 @@ public class Team8_Lab6 {
         Image scaledImage = icon.getImage().getScaledInstance(100, 100, Image.SCALE_AREA_AVERAGING);
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
 
-        JLabel pieceLabel = new JLabel(scaledIcon);
+        JLabel pieceLabel = new JLabel(scaledIcon); // Save resized image
         gbc.insets = new Insets(0, 0, 0, 0);
         gbc.anchor = GridBagConstraints.CENTER;
-        boardCells[row][col].add(pieceLabel, gbc);
+        boardCells[row][col].add(pieceLabel, gbc); // Add image to cell
         boardCells[row][col].revalidate();
         boardCells[row][col].repaint();
     }
     public static Figure searchFigure(Figure[] pieces, char col, int row) {
-        for (int i = 0; i < pieces.length; i++) {
-            if (pieces[i].getCol() == col && pieces[i].getRow() == row) return pieces[i];
+        for (int i = 0; i < pieces.length; i++) { // for all existing chess pieces
+            if (pieces[i].getCol() == col && pieces[i].getRow() == row) // check if they match given coords
+                return pieces[i];
         }
         return null;
     }
