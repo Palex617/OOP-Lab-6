@@ -154,6 +154,8 @@ public class Team8_Lab6 {
 
         Color white = new Color(235, 236, 208);
         Color black = new Color(115, 149, 82);
+        Color lightred = new Color(235, 125, 106);
+        Color darkred = new Color(211, 108, 80);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -187,13 +189,20 @@ public class Team8_Lab6 {
                     public void mouseClicked(MouseEvent e) {
                         char chessCol = (char) ('A' + clickedRow);
                         int chessRow = 8 - clickedCol;
-
                         if (clickedSelectFrom.getText().equals("none")) {
                             clickedSelectFrom.setText(chessCol + "" + chessRow);
                             colSelectGUI = clickedRow;
                             rowSelectGUI = clickedCol;
                             colSelect = chessCol;
                             rowSelect = chessRow;
+                            int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
+                            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount) { // check if cell contains a piece
+                                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
+                                paintValidMoves(boardCells, selectMoving);
+                            }
+                            boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
+                            boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
+                            boardCells[rowSelectGUI][colSelectGUI].repaint();
                             System.out.println("Clicked square: " + colSelect + rowSelect + ", " + clickedRow + ", " + clickedCol);
                         } else if (clickedMoveTo.getText().equals("none")) {
                             clickedMoveTo.setText(chessCol + "" + chessRow);
@@ -201,11 +210,18 @@ public class Team8_Lab6 {
                             rowMoveToGUI = clickedCol;
                             colMoveTo = chessCol;
                             rowMoveTo = chessRow;
+                            paintBoard(boardCells);
+                            boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
+                            boolean isWhiteMoveTo = (rowMoveToGUI + colMoveToGUI) % 2 == 0;
+                            boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
+                            boardCells[rowSelectGUI][colSelectGUI].repaint();
+                            boardCells[rowMoveToGUI][colMoveToGUI].setBackground(isWhiteMoveTo ? lightred : darkred);
+                            boardCells[rowMoveToGUI][colMoveToGUI].repaint();
                             System.out.println("Clicked square: " + colMoveTo + rowMoveTo + ", " + clickedRow + ", " + clickedCol);
                         }
                     }
                 });
-                boardCells[row][col] = boardCell;
+                boardCells[row][col] = boardCell; // can this be moved?
                 boardContinerPanel.add(boardCell);
                 }
             }
@@ -250,13 +266,14 @@ public class Team8_Lab6 {
                 JOptionPane.showMessageDialog(frame, message);
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
+                paintBoard(boardCells);
             } else if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) { // Check if initial position is empty
                 message = "Cannot select empty place at " + colSelect+ rowSelect;
                 System.out.println(message);
                 JOptionPane.showMessageDialog(frame, message);
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
-                return;
+                paintBoard(boardCells);
             } else if (!searchFigure(pieces, colSelect, rowSelect).moveTo(colMoveTo, rowMoveTo)) { // Check if desired move is illegal
                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
                 String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase();
@@ -265,6 +282,7 @@ public class Team8_Lab6 {
                 JOptionPane.showMessageDialog(frame, message);
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
+                paintBoard(boardCells);
             } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) { // Check if space moving towards is already taken up by another piece
                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
                 Figure occupiedBy = searchFigure(pieces, colMoveTo, rowMoveTo);
@@ -275,14 +293,14 @@ public class Team8_Lab6 {
                 JOptionPane.showMessageDialog(frame, message);
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
-                return;
+                paintBoard(boardCells);
             } else { // ---------------------------- GAME LOGIC GOES IN HERE  ----------------------------
                 message = "Piece is okay to move!";
                 System.out.println(message);
                 JOptionPane.showMessageDialog(frame, message);
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
-                return;
+                paintBoard(boardCells);
             }
         });
         terminateButton.addActionListener(e -> {
@@ -339,6 +357,30 @@ public class Team8_Lab6 {
             if (pieces[i].getCol() == col && pieces[i].getRow() == row) return pieces[i];
         }
         return null;
+    }
+    public static void paintValidMoves(JPanel [][] boardCells, Figure movingPiece) {
+        Color white = new Color(245, 246, 130); // light yellow
+        Color black = new Color(185, 202, 67); // dark yellow
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                if (movingPiece.moveTo((char)('A' + col), 8-row)) { // if piece can move there
+                    boolean isWhite = (row + col) % 2 == 0;
+                    boardCells[row][col].setBackground(isWhite ? white : black);
+                    boardCells[row][col].repaint();
+                }
+            }
+        }
+    }
+    public static void paintBoard(JPanel [][] boardCells) {
+        Color white = new Color(235, 236, 208);
+        Color black = new Color(115, 149, 82);
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                boolean isWhite = (row + col) % 2 == 0;
+                boardCells[row][col].setBackground(isWhite ? white : black);
+                boardCells[row][col].repaint();
+            }
+        }
     }
     static JLabel clickedSelectFrom;
     static JLabel clickedMoveTo;
