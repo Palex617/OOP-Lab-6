@@ -3,25 +3,19 @@
  * Description: Program uses a collection and GUI.
  */
 
-import java.io.*;
 import java.util.*;
 import java.util.List;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import javax.swing.*;
 import chess.pieces.*;
 
 public class Team8_Lab6 {
     public static void main(String[] args) {
         /* Lab 6 Project overview
-         * Users can select a chess piece, set its initial coordinate and color, and the piece is placed 
-         * in the board if the information is correct. Then the user is prompt for a target 
-         * position and system checks that the piece can move there. If valid move, the piece is moved to 
-         * the new position(in the GUI). If not, the piece keeps its position and an error message is 
-         * displayed. After this, user may select:
-         * a) another target position, (no need to replace piece)
-         * b) another piece, or (clear board and place piece)
+         * If valid move, the piece is moved to the new position(in the GUI). 
+         * If not, the piece keeps its position and an error message is displayed. 
+         * 
          * User cannot select the same piece twice (use a set from Java Collections to control this).
          * 
          * Constraints
@@ -33,11 +27,9 @@ public class Team8_Lab6 {
          * you just have to create a variable that is of type collection and use it; for example a set.
          */
         Scanner input = new Scanner(System.in);
-        //Figure[] pieces = new Figure[6];
-        Figure[] pieces = new Figure[12];
-
+        
         // MODIFY CODE FOR ERROR HANDLING, USER INPUT HANDLING
-        List<String> chessTypes = Arrays.asList("PAWN", "ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING");
+        Figure[] pieces = new Figure[12];
         pieces[0] = new Pawn("WHITE", 'F', 2);
         pieces[1] = new Rook("WHITE", 'A', 1);
         pieces[2] = new Knight("WHITE", 'B', 1);
@@ -50,7 +42,9 @@ public class Team8_Lab6 {
         pieces[9] = new Bishop("BLACK", 'C', 8);
         pieces[10] = new King("BLACK", 'E', 8);
         pieces[11] = new Queen("BLACK", 'D', 8);
-        /* 
+        
+        /*Figure[] pieces = new Figure[6];
+        List<String> chessTypes = Arrays.asList("PAWN", "ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING");
         System.out.println("Please enter your six pieces.");
         for (int i = 0; i < 6; i++) {
             System.out.println("\nPiece #" + (i+1) + ": ");
@@ -60,12 +54,8 @@ public class Team8_Lab6 {
                     System.out.println("Please select a chess piece: PAWN, ROOK, KNIGHT, BISHOP, QUEEN, and KING");
                     //List<String> chessTypes = Arrays.asList("PAWN", "ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING");
                     piece = input.nextLine().toUpperCase();
-                    if (chessTypes.contains(piece)) {
-                        break;
-                    }
-                    else {
-                        throw new InvalidPieceNameException("Invalid type. Please try again.");
-                    }
+                    if (chessTypes.contains(piece)) {break;}
+                    else {throw new InvalidPieceNameException("Invalid type. Please try again.");}
                 } catch (InvalidPieceNameException e) {
                     System.out.println(e.getMessage());
                     continue;
@@ -156,7 +146,9 @@ public class Team8_Lab6 {
         Color black = new Color(115, 149, 82);
         Color lightred = new Color(235, 125, 106);
         Color darkred = new Color(211, 108, 80);
-        GridBagConstraints gbc = new GridBagConstraints();
+
+        // Creating and refactoring the labels used on the side of the board for rows and columns
+        GridBagConstraints gbc = new GridBagConstraints(); 
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 1;
@@ -164,39 +156,61 @@ public class Team8_Lab6 {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
+                // Creating checkerboard pattern for the chessboard
                 JPanel boardCell = new JPanel(new GridBagLayout());
                 boolean isWhite = (row + col) % 2 == 0;
                 boardCell.setBackground(isWhite ? white : black);
+
+                // Creating labels for certain cells
                 if (row == 7) {
-                    JLabel colLabel = new JLabel(String.valueOf((char)('A' + col)));
-                    colLabel.setForeground(isWhite ? black : white);
-                    colLabel.setFont(colLabel.getFont().deriveFont(16f));
+                    JLabel label = new JLabel(String.valueOf((char)('A' + col)));
+                    label.setForeground(isWhite ? black : white); // Reversed colored text
+                    label.setFont(label.getFont().deriveFont(16f)); // Font size
                     gbc.anchor = GridBagConstraints.SOUTHEAST;
-                    gbc.insets = new Insets(0, 0, 4, 6);
-                    boardCell.add(colLabel, gbc);
+                    gbc.insets = new Insets(0, 0, 4, 6); // Text padding
+                    boardCell.add(label, gbc);
                 }
                 if (col == 0) {
-                    JLabel rowLabel = new JLabel(String.valueOf(8 - row));
-                    rowLabel.setForeground(isWhite ? black : white);
-                    rowLabel.setFont(rowLabel.getFont().deriveFont(16f));
+                    JLabel label = new JLabel(String.valueOf(8 - row));
+                    label.setForeground(isWhite ? black : white); // Reversed colored text
+                    label.setFont(label.getFont().deriveFont(16f)); // Font size
                     gbc.anchor = GridBagConstraints.NORTHWEST;
-                    gbc.insets = new Insets(4, 4, 0, 0);
-                    boardCell.add(rowLabel, gbc);
+                    gbc.insets = new Insets(4, 4, 0, 0); // Text padding
+                    boardCell.add(label, gbc);
                 }
-                int clickedRow = col;
-                int clickedCol = row;
+
+                // Save changes to board
+                boardCells[row][col] = boardCell;
+                boardContinerPanel.add(boardCell);
+
+                // Variables needed else error: Local variable col is required to be final or effectively final based on its usage
+                int clickedRow = row;
+                int clickedCol = col;
+                
                 boardCell.addMouseListener(new MouseAdapter() {
                     public void mouseClicked(MouseEvent e) {
-                        char chessCol = (char) ('A' + clickedRow);
-                        int chessRow = 8 - clickedCol;
+                        // Converting board's positions to chess positions. Example: row=7, col=0 -> col=A row=1
+                        char chessCol = (char) ('A' + clickedCol);
+                        int chessRow = 8 - clickedRow;
+
+                        // First click
                         if (clickedSelectFrom.getText().equals("none")) {
                             clickedSelectFrom.setText(chessCol + "" + chessRow);
-                            colSelectGUI = clickedRow;
-                            rowSelectGUI = clickedCol;
+                            colSelectGUI = clickedCol;
+                            rowSelectGUI = clickedRow;
                             colSelect = chessCol;
                             rowSelect = chessRow;
+                            /*System.out.println(
+                                "clickedCol = "+clickedCol+"\n"+
+                                "clickedRow = "+clickedRow+"\n"+
+                                "chessCol = "+chessCol+"\n"+
+                                "chessRow = "+chessRow+"\n"+
+                                "colSelectGUI = "+colSelectGUI+"\n"+
+                                "rowSelectGUI = "+rowSelectGUI+"\n"+
+                                "colSelect = "+colSelect+"\n"+
+                                "rowSelect = "+rowSelect+"\n");*/
                             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
-                            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount) { // check if cell contains a piece
+                            if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount) { // check if cell has chess piece
                                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
                                 paintValidMoves(boardCells, selectMoving);
                             }
@@ -204,10 +218,13 @@ public class Team8_Lab6 {
                             boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
                             boardCells[rowSelectGUI][colSelectGUI].repaint();
                             System.out.println("Clicked square: " + colSelect + rowSelect + ", " + clickedRow + ", " + clickedCol);
-                        } else if (clickedMoveTo.getText().equals("none")) {
+                        } 
+                        
+                        // Second click
+                        else if (clickedMoveTo.getText().equals("none")) {
                             clickedMoveTo.setText(chessCol + "" + chessRow);
-                            colMoveToGUI = clickedRow;
-                            rowMoveToGUI = clickedCol;
+                            colMoveToGUI = clickedCol;
+                            rowMoveToGUI = clickedRow;
                             colMoveTo = chessCol;
                             rowMoveTo = chessRow;
                             paintBoard(boardCells);
@@ -221,8 +238,6 @@ public class Team8_Lab6 {
                         }
                     }
                 });
-                boardCells[row][col] = boardCell; // can this be moved?
-                boardContinerPanel.add(boardCell);
                 }
             }
         // Initial piece setup
@@ -252,45 +267,55 @@ public class Team8_Lab6 {
         frame.add(controlPanel, BorderLayout.SOUTH);
         frame.add(boardContinerPanel, BorderLayout.CENTER);
 
-        // Listeners
+        // Add and define button listeners to control panel
         movePieceButton.addActionListener(e -> {
-            // NOTE: GUI variables are different from what is used in logic. Rows are flipped 1<->8 and Cols use integers
-            
-            // Check if place is taken
+            // Check if cell is has a chess piece along with labels
             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
             int toLabelCount   = (rowMoveToGUI == 7 ? 1 : 0) + (colMoveToGUI == 0 ? 1 : 0);
             String message = "";
             if (colSelect == colMoveTo && rowSelect == rowMoveTo) { // Check if both positions are the same
+                // Output message result
                 message = "Cannot select the same place";
                 System.out.println(message);
                 JOptionPane.showMessageDialog(frame, message);
+
+                // After button press, reset selection and highlighted cells
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
                 paintBoard(boardCells);
             } else if (!(boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount)) { // Check if initial position is empty
+                // Output message result
                 message = "Cannot select empty place at " + colSelect+ rowSelect;
                 System.out.println(message);
                 JOptionPane.showMessageDialog(frame, message);
+
+                // After button press, reset selection and highlighted cells
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
                 paintBoard(boardCells);
             } else if (!searchFigure(pieces, colSelect, rowSelect).moveTo(colMoveTo, rowMoveTo)) { // Check if desired move is illegal
-                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
-                String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase();
+                // Output message result
+                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect); // Find the selected chess piece
+                String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase(); // Save its color from "WHITE" to "White"
                 message = "Cannot move the " + selectColor + " " + selectMoving.getPieceName() + " to an illegal place";
                 System.out.println(message);
                 JOptionPane.showMessageDialog(frame, message);
+
+                // After button press, reset selection and highlighted cells
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
                 paintBoard(boardCells);
             } else if (boardCells[rowMoveToGUI][colMoveToGUI].getComponentCount() > toLabelCount) { // Check if space moving towards is already taken up by another piece
-                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
-                Figure occupiedBy = searchFigure(pieces, colMoveTo, rowMoveTo);
-                String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase();
-                String occupiedColor = occupiedBy.getColor().substring(0,1) + occupiedBy.getColor().substring(1).toLowerCase();
+                // Output message result
+                Figure selectMoving = searchFigure(pieces, colSelect, rowSelect); // Find the selected chess piece
+                Figure occupiedBy = searchFigure(pieces, colMoveTo, rowMoveTo); // Find the occupied chess piece
+                String selectColor = selectMoving.getColor().substring(0,1) + selectMoving.getColor().substring(1).toLowerCase(); // Save its color from "WHITE" to "White"
+                String occupiedColor = occupiedBy.getColor().substring(0,1) + occupiedBy.getColor().substring(1).toLowerCase(); // Save its color from "WHITE" to "White"
                 message = "Cannot move " + selectColor + " " + selectMoving.getPieceName() + " to an occupied place taken by " + occupiedColor + " " + occupiedBy.getPieceName();
                 System.out.println(message);
                 JOptionPane.showMessageDialog(frame, message);
+
+                // After button press, reset selection and highlighted cells
                 clickedSelectFrom.setText("none");
                 clickedMoveTo.setText("none");
                 paintBoard(boardCells);
@@ -304,8 +329,8 @@ public class Team8_Lab6 {
             }
         });
         terminateButton.addActionListener(e -> {
-            frame.dispose();
-            System.exit(0);
+            frame.dispose(); // Close frame window
+            System.exit(0); // Terminate program
         });
         frame.setVisible(true);
         input.close();
