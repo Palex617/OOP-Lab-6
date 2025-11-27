@@ -201,7 +201,27 @@ public class Team8_Lab6 {
                             int fromLabelCount = (rowSelectGUI == 7 ? 1 : 0) + (colSelectGUI == 0 ? 1 : 0);
                             if (boardCells[rowSelectGUI][colSelectGUI].getComponentCount() > fromLabelCount) { 
                                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
+
+                                // if piece has been moved already, don't let the user select it again
+                                if (pieceSet.contains(selectMoving.getColor() + " " + selectMoving.getPieceName())) {
+                                    String message = "Piece has already been moved once!";
+                                    System.out.println(message);
+                                    JOptionPane.showMessageDialog(frame, message);
+                                    clickedSelectFrom.setText("none");
+                                    clickedMoveTo.setText("none");
+                                    paintBoard(boardCells);
+                                    return;
+                                }
                                 paintValidMoves(boardCells, selectMoving);
+                            }
+                            else {
+                                String message = "No piece at current cell!";
+                                System.out.println(message);
+                                JOptionPane.showMessageDialog(frame, message);
+                                clickedSelectFrom.setText("none");
+                                clickedMoveTo.setText("none");
+                                paintBoard(boardCells);
+                                return;
                             }
 
                             // {p}aint clicked cell as red
@@ -318,29 +338,19 @@ public class Team8_Lab6 {
                 paintBoard(boardCells);
             } else { // ---------------------------- GAME LOGIC GOES IN HERE  ----------------------------
                 Figure movedPiece = searchFigure(pieces, colSelect, rowSelect); // Find piece that was moved
-                if (pieceSet.contains(movedPiece.getColor() + " " + movedPiece.getPieceName())) {
-                    message = "Piece has already been moved once!";
-                    System.out.println(message);
-                    JOptionPane.showMessageDialog(frame, message);
-                    clickedSelectFrom.setText("none");
-                    clickedMoveTo.setText("none");
-                    paintBoard(boardCells);
-                }
-                else {
-                    pieceSet.add(movedPiece.getColor() + " " + movedPiece.getPieceName());   // Add it to set
-                    // remove piece image from last position
-                    removeImage(boardCells, (8 - movedPiece.getRow()), movedPiece.getCol() - 65);
-                    // Change selected piece's position and place image there
-                    movedPiece.setCol(colMoveTo);
-                    movedPiece.setRow(rowMoveTo);
-                    placeImage(boardCells, (8 - movedPiece.getRow()), (movedPiece.getCol() - 65), movedPiece.getImagePath());
-                    message = "Piece is okay to move!";
-                    System.out.println(message);
-                    JOptionPane.showMessageDialog(frame, message);
-                    clickedSelectFrom.setText("none");
-                    clickedMoveTo.setText("none");
-                    paintBoard(boardCells);
-                }
+                pieceSet.add(movedPiece.getColor() + " " + movedPiece.getPieceName());   // Add it to set
+                // remove piece image from last position
+                removeImage(boardCells, (8 - movedPiece.getRow()), movedPiece.getCol() - 65);
+                // Change selected piece's position and place image there
+                movedPiece.setCol(colMoveTo);
+                movedPiece.setRow(rowMoveTo);
+                placeImage(boardCells, (8 - movedPiece.getRow()), (movedPiece.getCol() - 65), movedPiece.getImagePath());
+                message = "Piece is okay to move!";
+                System.out.println(message);
+                JOptionPane.showMessageDialog(frame, message);
+                clickedSelectFrom.setText("none");
+                clickedMoveTo.setText("none");
+                paintBoard(boardCells);
             }
         });
         terminateButton.addActionListener(e -> {
