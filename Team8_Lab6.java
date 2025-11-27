@@ -330,7 +330,6 @@ public class Team8_Lab6 {
                     pieceSet.add(movedPiece.getColor() + " " + movedPiece.getPieceName());   // Add it to set
                     // remove piece image from last position
                     removeImage(boardCells, (8 - movedPiece.getRow()), movedPiece.getCol() - 65);
-                    boardCells[movedPiece.getRow()][movedPiece.getCol() - 65].removeAll();
                     // Change selected piece's position and place image there
                     movedPiece.setCol(colMoveTo);
                     movedPiece.setRow(rowMoveTo);
@@ -358,7 +357,6 @@ public class Team8_Lab6 {
         Color white = new Color(235, 236, 208);
         Color black = new Color(115, 149, 82);
         boolean isWhite = (row + col) % 2 == 0;
-
         // Creating and refactoring the label positioning used on the side of the board for rows and columns
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -376,13 +374,7 @@ public class Team8_Lab6 {
             boardCells[row][col].add(label, gbc);
         }
         if (col == 0) {
-            JLabel label = null;
-            if (isWhite) {
-                label = new JLabel(String.valueOf(8 - row));
-            }
-            else {
-                label = new JLabel(String.valueOf(8 + row));
-            }
+            JLabel label = new JLabel(String.valueOf(8 - row));
             label.setForeground(isWhite ? black : white); // Reversed colored text
             label.setFont(label.getFont().deriveFont(16f)); // Font size
             gbc.insets = new Insets(4, 4, 0, 0); // Text padding
