@@ -16,7 +16,7 @@ public class Team8_Lab6 {
          * If valid move, the piece is moved to the new position(in the GUI). 
          * If not, the piece keeps its position and an error message is displayed. 
          * 
-         * User cannot select the same piece twice (use a set from Java Collections to control this).
+         * 
          * 
          * Constraints
          * Note for moving chess pieces. The logic to ask user to move one piece at a time is similar to Lab 2 so you cannot use the logic to move pieces used in lab 4.
@@ -331,6 +331,12 @@ public class Team8_Lab6 {
                 }
                 else {
                     pieceSet.add(movedPiece.getColor() + " " + movedPiece.getPieceName());   // Add it to set
+                    // remove piece image from last position
+                    placeImage(boardCells, (8 - movedPiece.getRow()), (movedPiece.getCol() - 65), null);
+                    // Change selected piece's position and place image there
+                    movedPiece.setCol(colMoveTo);
+                    movedPiece.setRow(rowMoveTo);
+                    placeImage(boardCells, (8 - movedPiece.getRow()), (movedPiece.getCol() - 65), movedPiece.getImagePath());
                     message = "Piece is okay to move!";
                     System.out.println(message);
                     JOptionPane.showMessageDialog(frame, message);
