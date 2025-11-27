@@ -191,23 +191,15 @@ public class Team8_Lab6 {
                                 Figure selectMoving = searchFigure(pieces, colSelect, rowSelect);
 
                                 // If piece has been moved already, don't do anything
-                                if (!pieceSet.contains(selectMoving.getColor() + " " + selectMoving.getPieceName())) {
-                                    paintValidMoves(boardCells, selectMoving);
-                                    clickedSelectFrom.setText(colSelect + "" + rowSelect); // Update control panel component
+                                if (pieceSet.contains(selectMoving.getColor() + " " + selectMoving.getPieceName())) return;
+                                paintValidMoves(boardCells, selectMoving);
+                            } 
+                            // Paint clicked cell as red
+                            boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
+                            boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
+                            boardCells[rowSelectGUI][colSelectGUI].repaint();
 
-                                    // Paint clicked cell as red
-                                    boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
-                                    boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
-                                    boardCells[rowSelectGUI][colSelectGUI].repaint();
-                                }
-                            } else { // If there is no chess piece at cell
-                                // Paint clicked cell as red
-                                boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
-                                boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
-                                boardCells[rowSelectGUI][colSelectGUI].repaint();
-
-                                clickedSelectFrom.setText(colSelect + "" + rowSelect); // Update control panel component
-                            }
+                            clickedSelectFrom.setText(colSelect + "" + rowSelect); // Update control panel component
                             System.out.println("Clicked square: " + colMoveTo + rowMoveTo + ", " + clickedRow + ", " + clickedCol);
                         } 
                         
