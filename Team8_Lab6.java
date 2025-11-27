@@ -332,7 +332,8 @@ public class Team8_Lab6 {
                 else {
                     pieceSet.add(movedPiece.getColor() + " " + movedPiece.getPieceName());   // Add it to set
                     // remove piece image from last position
-                    placeImage(boardCells, (8 - movedPiece.getRow()), (movedPiece.getCol() - 65), null);
+                    removeImage(boardCells, (8 - movedPiece.getRow()), movedPiece.getCol() - 65);
+                    boardCells[movedPiece.getRow()][movedPiece.getCol() - 65].removeAll();
                     // Change selected piece's position and place image there
                     movedPiece.setCol(colMoveTo);
                     movedPiece.setRow(rowMoveTo);
@@ -429,6 +430,45 @@ public class Team8_Lab6 {
             }
         }
     }
+
+    private static void removeImage(JPanel [][] boardCells, int row, int col) {
+        boardCells[row][col].removeAll(); // Clear existing content
+
+        Color white = new Color(235, 236, 208);
+        Color black = new Color(115, 149, 82);
+        boolean isWhite = (row + col) % 2 == 0;
+
+        // Creating and refactoring the label positioning used on the side of the board for rows and columns
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.weighty = 1;
+
+        // Recreating labels for certain cells
+        if (row == 7) {
+            JLabel label = new JLabel(String.valueOf((char)('A' + col)));
+            label.setForeground(isWhite ? black : white); // Reversed colored text
+            label.setFont(label.getFont().deriveFont(16f)); // Font size
+            gbc.insets = new Insets(0, 0, 4, 6); // Text padding
+            gbc.anchor = GridBagConstraints.SOUTHEAST;
+            boardCells[row][col].add(label, gbc);
+        }
+        if (col == 0) {
+            JLabel label = new JLabel(String.valueOf(8 - row));
+            label.setForeground(isWhite ? black : white); // Reversed colored text
+            label.setFont(label.getFont().deriveFont(16f)); // Font size
+            gbc.insets = new Insets(4, 4, 0, 0); // Text padding
+            gbc.anchor = GridBagConstraints.NORTHWEST;
+            boardCells[row][col].add(label, gbc);
+        }
+
+        gbc.insets = new Insets(0, 0, 0, 0);
+        gbc.anchor = GridBagConstraints.CENTER;
+        boardCells[row][col].revalidate();
+        boardCells[row][col].repaint();
+    }
+
     static JLabel clickedSelectFrom;
     static JLabel clickedMoveTo;
     static int rowSelectGUI;
