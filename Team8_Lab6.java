@@ -27,6 +27,8 @@ public class Team8_Lab6 {
          * you just have to create a variable that is of type collection and use it; for example a set.
          */
         Scanner input = new Scanner(System.in);
+        //HashSet
+        Set<String> pieceSet = new HashSet<String>();
         
         // MODIFY CODE FOR ERROR HANDLING, USER INPUT HANDLING
         Figure[] pieces = new Figure[12];
@@ -318,12 +320,24 @@ public class Team8_Lab6 {
                 clickedMoveTo.setText("none");
                 paintBoard(boardCells);
             } else { // ---------------------------- GAME LOGIC GOES IN HERE  ----------------------------
-                message = "Piece is okay to move!";
-                System.out.println(message);
-                JOptionPane.showMessageDialog(frame, message);
-                clickedSelectFrom.setText("none");
-                clickedMoveTo.setText("none");
-                paintBoard(boardCells);
+                Figure movedPiece = searchFigure(pieces, colSelect, rowSelect); // Find piece that was moved
+                if (pieceSet.contains(movedPiece.getColor() + " " + movedPiece.getPieceName())) {
+                    message = "Piece has already been moved once!";
+                    System.out.println(message);
+                    JOptionPane.showMessageDialog(frame, message);
+                    clickedSelectFrom.setText("none");
+                    clickedMoveTo.setText("none");
+                    paintBoard(boardCells);
+                }
+                else {
+                    pieceSet.add(movedPiece.getColor() + " " + movedPiece.getPieceName());   // Add it to set
+                    message = "Piece is okay to move!";
+                    System.out.println(message);
+                    JOptionPane.showMessageDialog(frame, message);
+                    clickedSelectFrom.setText("none");
+                    clickedMoveTo.setText("none");
+                    paintBoard(boardCells);
+                }
             }
         });
         terminateButton.addActionListener(e -> {
