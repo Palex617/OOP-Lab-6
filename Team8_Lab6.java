@@ -194,6 +194,11 @@ public class Team8_Lab6 {
                                 if (!pieceSet.contains(selectMoving.getColor() + " " + selectMoving.getPieceName())) {
                                     paintValidMoves(boardCells, selectMoving);
                                     clickedSelectFrom.setText(colSelect + "" + rowSelect); // Update control panel component
+
+                                    // Paint clicked cell as red
+                                    boolean isWhiteSelect = (rowSelectGUI + colSelectGUI) % 2 == 0;
+                                    boardCells[rowSelectGUI][colSelectGUI].setBackground(isWhiteSelect ? lightred : darkred);
+                                    boardCells[rowSelectGUI][colSelectGUI].repaint();
                                 }
                             } else { // If there is no chess piece at cell
                                 // Paint clicked cell as red
