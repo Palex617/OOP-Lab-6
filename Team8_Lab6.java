@@ -13,7 +13,7 @@ import chess.pieces.*;
 public class Team8_Lab6 {
     public static void main(String[] args) {
         /* Lab 6 Project overview
-         * If valid move, the piece is moved to the new position(in the GUI). 
+         * 
          * If not, the piece keeps its position and an error message is displayed. 
          * 
          * 
@@ -21,10 +21,7 @@ public class Team8_Lab6 {
          * Constraints
          * Note for moving chess pieces. The logic to ask user to move one piece at a time is similar to Lab 2 so you cannot use the logic to move pieces used in lab 4.
          * 
-         * SECTION A - GUI and back end.
-         * Use a collection to make sure that a chess piece is not use more than once.
-         * Note: Just use a Java collection. You do not have to write the code for a collection,
-         * you just have to create a variable that is of type collection and use it; for example a set.
+         * 
          */
         Scanner input = new Scanner(System.in);
         //HashSet
@@ -45,8 +42,8 @@ public class Team8_Lab6 {
         pieces[10] = new King("BLACK", 'E', 8);
         pieces[11] = new Queen("BLACK", 'D', 8);
         
-        /*Figure[] pieces = new Figure[6];
-        List<String> chessTypes = Arrays.asList("PAWN", "ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING");
+        
+        /*List<String> chessTypes = Arrays.asList("PAWN", "ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING");
         System.out.println("Please enter your six pieces.");
         for (int i = 0; i < 6; i++) {
             System.out.println("\nPiece #" + (i+1) + ": ");
@@ -379,7 +376,13 @@ public class Team8_Lab6 {
             boardCells[row][col].add(label, gbc);
         }
         if (col == 0) {
-            JLabel label = new JLabel(String.valueOf(8 - row));
+            JLabel label = null;
+            if (isWhite) {
+                label = new JLabel(String.valueOf(8 - row));
+            }
+            else {
+                label = new JLabel(String.valueOf(8 + row));
+            }
             label.setForeground(isWhite ? black : white); // Reversed colored text
             label.setFont(label.getFont().deriveFont(16f)); // Font size
             gbc.insets = new Insets(4, 4, 0, 0); // Text padding
